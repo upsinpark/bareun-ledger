@@ -138,10 +138,31 @@ dialog{width:min(96vw,384px);max-width:calc(100vw - 12px)}
 #f-editorFields .chips button{padding:4px 7px;font-size:12px;border-radius:14px}
 #editor .actions,#f-editor .actions{padding:7px 12px max(7px,env(safe-area-inset-bottom))}
 #editor .actions button,#f-editor .actions button{min-height:38px;padding:7px 4px;font-size:14px}
-#f-repeatDialog,.setup-dialog{padding:12px}
-#f-repeatDialog h2,.setup-dialog h2{font-size:15px;margin:0 0 8px}
-#f-repeatDialog .actions,.setup-dialog .actions{margin-top:10px}
-#f-repeatDialog .actions button,.setup-dialog .actions button{padding:9px 4px}
+.setup-dialog{padding:12px}
+.setup-dialog h2{font-size:15px;margin:0 0 8px}
+.setup-dialog .actions{margin-top:10px}
+.setup-dialog .actions button{padding:9px 4px}
+#f-repeatDialog{padding:0;max-height:calc(var(--editor-height,100dvh) - 16px);overflow:hidden;display:none}
+#f-repeatDialog[open]{display:flex;flex-direction:column}
+.repeat-head{display:flex;align-items:center;gap:6px;padding:9px 10px 7px;border-bottom:1px solid #e1e7ee;flex-shrink:0}
+.repeat-head h2{font-size:15px;margin:0}
+.repeat-total{margin-left:auto;font-size:12.5px;font-weight:750;color:#174e92;background:#edf5ff;padding:3px 7px;border-radius:10px;white-space:nowrap}
+.repeat-x{padding:4px 8px;font-size:14px;line-height:1;background:transparent;color:#596779}
+.repeat-sub{font-size:11px;color:#68768a;padding:4px 10px;background:#f8fafc;border-bottom:1px solid #edf1f5;flex-shrink:0}
+#f-repeatList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.repeat-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto auto;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid #edf0f3;cursor:pointer}
+.repeat-row:active{background:#f1f6fc}
+.repeat-row.editing{background:#e7f0fc}
+.repeat-row.paused .repeat-name,.repeat-row.paused .repeat-amt{color:#8c98a9;text-decoration:line-through}
+.repeat-day{font-size:11.5px;font-weight:700;color:#4a5a70;background:#edf1f5;border-radius:5px;padding:3px 0;text-align:center;white-space:nowrap}
+.repeat-name{font-size:13.5px;font-weight:600;color:#172236;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repeat-amt{font-size:13px;font-weight:700;color:#172236;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.repeat-btn{font-size:11px;padding:4px 6px;border-radius:5px;background:#edf1f5;color:#3b4d63;white-space:nowrap}
+.repeat-btn.resume{background:#e4f5ef;color:#11664c}
+.repeat-del{font-size:13px;line-height:1;padding:4px 7px;border-radius:5px;background:#fff0f1;color:#b92b3d}
+#f-repeatForm{flex-shrink:0;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#f8fafc;border-top:1px solid #d6dce5}
+#f-repeatForm .actions{margin-top:6px;gap:5px}
+#f-repeatForm .actions button{padding:8px 4px;min-height:36px;font-size:13.5px}
 #report{padding:10px;max-height:92dvh;overflow:hidden;display:none}
 #report[open]{display:flex;flex-direction:column}
 #report .report-scroll{overflow-y:auto;min-height:0;flex:1;border:1px solid #e1e7ee;border-radius:6px;background:#fff;overscroll-behavior:contain}
@@ -187,7 +208,7 @@ el('typeMenu').innerHTML='<button type="button" data-type="variable" role="optio
 el('options').querySelector('h2').textContent='자금관리';el('options').querySelector('.hint').textContent='GitHub 자동 저장을 연결하면 정산·자금관리 두 탭이 비공개 저장소에 함께 자동 저장됩니다.';
 const opening=document.createElement('button');opening.textContent='초기 보유자금 설정';el('options').querySelector('.menu-grid').prepend(opening);
 const repeatButton=document.createElement('button');repeatButton.textContent='고정지출';el('options').querySelector('.menu-grid').prepend(repeatButton);
-const repeatDialog=document.createElement('dialog');repeatDialog.id='f-repeatDialog';repeatDialog.innerHTML='<h2>고정지출</h2><p class="hint">매월 자동 등록하고 예정일과 관계없이 잔액에서 즉시 차감합니다. 이미 등록된 거래는 유지합니다.</p><div id="f-repeatList"></div><form id="f-repeatForm"><div class="field-row row-repeat"><label class="field">항목명<input id="f-repeatName" required maxlength="100" placeholder="예: 차량비"></label><label class="field">출금일<input id="f-repeatDay" type="number" min="1" max="31" required value="1"></label><label class="field">금액<input id="f-repeatAmount" inputmode="numeric" required placeholder="0"></label></div><div class="actions"><button type="button" id="f-repeatReset">신규</button><button class="primary" id="f-repeatSave">등록</button></div></form><button type="button" id="f-repeatClose" style="width:100%;margin-top:8px">닫기</button>';document.body.append(repeatDialog);
+const repeatDialog=document.createElement('dialog');repeatDialog.id='f-repeatDialog';repeatDialog.innerHTML='<div class="repeat-head"><h2>고정지출</h2><span id="f-repeatTotal" class="repeat-total">월 0원</span><button type="button" id="f-repeatClose" class="repeat-x" aria-label="닫기">✕</button></div><div class="repeat-sub">항목을 누르면 아래에서 바로 수정 · 매월 자동 차감</div><div id="f-repeatList"></div><form id="f-repeatForm"><div class="field-row row-repeat"><label class="field">항목명<input id="f-repeatName" required maxlength="100" placeholder="예: 차량비"></label><label class="field">출금일<input id="f-repeatDay" type="number" min="1" max="31" required value="1"></label><label class="field">금액<input id="f-repeatAmount" inputmode="numeric" required placeholder="0"></label></div><div class="actions"><button type="button" id="f-repeatReset">신규</button><button class="primary" id="f-repeatSave">등록</button></div></form>';document.body.append(repeatDialog);
 const setup=document.createElement('dialog');setup.className='setup-dialog';setup.innerHTML='<form><h2>초기 보유자금</h2><div class="field-row row-setup"><label class="field">기준일<input type="date" id="f-startDate" required></label><label class="field">보유자금<input type="text" inputmode="numeric" id="f-startAmount" required></label></div><p class="hint">기준일 최초 잔액입니다. 이후 거래를 기준으로 계산합니다.</p><div class="actions"><button type="button" id="f-startCancel">취소</button><button class="primary">저장</button></div></form>';document.body.append(setup);
 main.querySelector('.balance').insertAdjacentHTML('beforeend','<div id="daily"><span></span><b></b></div>');
 document.body.insertAdjacentHTML('beforeend','<div id="undo" role="status" hidden>거래 삭제됨<button>실행 취소</button></div>');
@@ -196,9 +217,14 @@ for(const [get,root] of [[$,orig],[el,main]]){
  fold.innerHTML='<summary>누적 합계</summary>';fold.append(get('check'));get('options').querySelector('.menu-grid').after(fold);
  get('delete').after(Object.assign(document.createElement('button'),{id:get('delete').id.replace('delete','copy'),textContent:'복사',type:'button'}));
  const quick=document.createElement('div');quick.className='quick';
- for(const n of [1,5,10]){
-   const b=document.createElement('button');b.type='button';b.textContent='+'+n+'만';
-   b.onclick=()=>{const a=get('amount');a.value=fmt(Number(a.value.replace(/,/g,''))+n*10000)};
+ for(const [label,zeros] of [['천','000'],['만','0000'],['십만','00000']]){
+   const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.onclick=()=>{
+     const a=get('amount'),digits=a.value.replace(/[^0-9]/g,'').replace(/^0+/,'');
+     const next=Number((digits||'1')+zeros);
+     if(Number.isSafeInteger(next)&&next<=999999999999)a.value=fmt(next);
+     a.focus({preventScroll:true});
+   };
    quick.append(b);
  }
  get('editor').querySelector('.quick-slot').replaceWith(quick);
@@ -349,9 +375,43 @@ function applyRepeats(s,month=monthNow()){
  return {...s,records,rules};
 }
 function syncRepeats(){const next=applyRepeats(state);if(JSON.stringify(next)!==JSON.stringify(state))save(next)}
-function resetRepeat(){repeatEditing=null;el('repeatForm').reset();el('repeatDay').value='1';el('repeatSave').textContent='등록'}
-function renderRules(){const list=el('repeatList');list.replaceChildren();let total=0;for(const rule of state.rules){if(rule.active)total+=rule.amount;const row=document.createElement('div');row.style.cssText='padding:7px 0;border-bottom:1px solid #e1e7ee';const label=document.createElement('div');label.textContent=rule.name+' · 매월 '+rule.day+'일 · '+fmt(rule.amount)+'원'+(rule.active?'':' (중지)');const actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;margin-top:5px';for(const [title,fn] of [['수정',()=>{repeatEditing=rule.id;el('repeatName').value=rule.name;el('repeatDay').value=rule.day;el('repeatAmount').value=fmt(rule.amount);el('repeatSave').textContent='수정 저장'}],[rule.active?'중지':'재개',()=>{const rules=state.rules.map(r=>r.id===rule.id?{...r,active:!r.active,nextMonth:r.nextMonth>monthNow()?r.nextMonth:monthNow()}:r);if(save(applyRepeats({...state,rules}))){resetRepeat();renderRules();render()}}],['삭제',()=>{if(confirm('반복 설정만 삭제할까요? 이미 등록된 거래는 유지됩니다.')&&save({...state,rules:state.rules.filter(r=>r.id!==rule.id)})){resetRepeat();renderRules();render()}}]]){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;actions.append(b)}row.append(label,actions);list.append(row)}const summary=document.createElement('p');summary.textContent='월 고정지출 합계: '+fmt(total)+'원';list.prepend(summary)}
-repeatButton.onclick=()=>{el('options').close();resetRepeat();renderRules();repeatDialog.showModal()};el('repeatClose').onclick=()=>repeatDialog.close();el('repeatReset').onclick=resetRepeat;
+function resetRepeat(){repeatEditing=null;el('repeatForm').reset();el('repeatDay').value='1';el('repeatSave').textContent='등록';el('repeatReset').textContent='신규';el('repeatList').querySelectorAll('.repeat-row.editing').forEach(x=>x.classList.remove('editing'))}
+function renderRules(){
+ const list=el('repeatList');list.replaceChildren();
+ let total=0;
+ const ordered=[...state.rules].sort((a,b)=>a.day-b.day||a.name.localeCompare(b.name,'ko'));
+ for(const rule of ordered){
+  if(rule.active)total+=rule.amount;
+  const row=document.createElement('div');
+  row.className='repeat-row'+(rule.active?'':' paused')+(repeatEditing===rule.id?' editing':'');
+  const day=document.createElement('span');day.className='repeat-day';day.textContent=rule.day+'일';
+  const name=document.createElement('span');name.className='repeat-name';name.textContent=rule.name;name.title=rule.name;
+  const amt=document.createElement('span');amt.className='repeat-amt';amt.textContent=fmt(rule.amount);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='repeat-btn'+(rule.active?'':' resume');toggle.textContent=rule.active?'중지':'재개';
+  toggle.onclick=e=>{
+   e.stopPropagation();
+   const rules=state.rules.map(r=>r.id===rule.id?{...r,active:!r.active,nextMonth:r.nextMonth>monthNow()?r.nextMonth:monthNow()}:r);
+   if(save(applyRepeats({...state,rules}))){resetRepeat();renderRules();render()}
+  };
+  const del=document.createElement('button');del.type='button';del.className='repeat-del';del.textContent='×';del.setAttribute('aria-label',rule.name+' 삭제');
+  del.onclick=e=>{
+   e.stopPropagation();
+   if(confirm(rule.name+' 반복 설정만 삭제할까요? 이미 등록된 거래는 유지됩니다.')&&save({...state,rules:state.rules.filter(r=>r.id!==rule.id)})){resetRepeat();renderRules();render()}
+  };
+  row.onclick=()=>{
+   repeatEditing=rule.id;
+   el('repeatName').value=rule.name;el('repeatDay').value=rule.day;el('repeatAmount').value=fmt(rule.amount);
+   el('repeatSave').textContent='수정 저장';el('repeatReset').textContent='취소';
+   renderRules();
+   el('repeatName').focus({preventScroll:true});
+  };
+  row.append(day,name,amt,toggle,del);
+  list.append(row);
+ }
+ if(!ordered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='등록된 고정지출이 없습니다.';list.append(empty)}
+ el('repeatTotal').textContent='월 '+fmt(total)+'원 ('+state.rules.filter(r=>r.active).length+'건)';
+}
+repeatButton.onclick=()=>{el('options').close();resetRepeat();renderRules();syncViewport();repeatDialog.showModal()};el('repeatClose').onclick=()=>repeatDialog.close();el('repeatReset').onclick=resetRepeat;
 el('repeatForm').onsubmit=e=>{e.preventDefault();const name=el('repeatName').value.trim(),day=Number(el('repeatDay').value),amount=Number(el('repeatAmount').value.replace(/,/g,''));if(!name||!Number.isSafeInteger(amount)||amount<=0||!Number.isInteger(day)||day<1||day>31){alert('항목, 날짜, 금액을 확인하세요.');return}if(state.rules.some(r=>r.name===name&&r.id!==repeatEditing)){alert('이미 등록된 항목입니다. 수정 버튼을 이용하세요.');return}const old=state.rules.find(r=>r.id===repeatEditing),rule={id:old?.id||'rule-'+crypto.randomUUID(),name,day,amount,active:old?.active??true,nextMonth:old?.nextMonth??monthNow()};const rules=old?state.rules.map(r=>r.id===old.id?rule:r):[...state.rules,rule];if(save(applyRepeats({...state,rules}))){resetRepeat();renderRules();render()}};
 function sorted(){return state.records.map((r,i)=>({...r,i})).sort((a,b)=>a.date.localeCompare(b.date)||a.i-b.i)}
 function calc(){let b=state.opening?.amount||0;return sorted().map(r=>({...r,b:b+=r.type==='in'?r.amount:-r.amount}))}
@@ -440,9 +500,11 @@ function paintChips(value){
  chips.replaceChildren();
  for(const name of new Set([...chipList(),selectedChip].filter(Boolean))){
   const button=chipButton(name,()=>{
-   const field=el('name'),next=selectedChip===name?'':name;
-   if(!field.value.trim()||field.value===selectedChip)field.value=next;
+   const next=selectedChip===name?'':name;
    paintChips(next);
+   const field=el('name');
+   field.focus({preventScroll:true});
+   field.setSelectionRange(field.value.length,field.value.length);
   });
   button.setAttribute('aria-pressed',String(selectedChip===name));
   chips.append(colorChip(button,name));
@@ -547,7 +609,7 @@ function edit(r){configureEditor(el,r);const copy=el('copy'),duplicate=copy.oncl
 function suggest(){const q=el('name').value.trim().toLowerCase(),box=el('nameSuggestions'),type=el('type').value;box.replaceChildren();const names=[...new Set([...sorted().reverse().filter(r=>r.type===type).map(r=>r.name),...defaults[type]])].filter(n=>n.toLowerCase().includes(q)&&n!==el('name').value).slice(0,8);names.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{el('name').value=n;box.replaceChildren();el('amount').focus()};box.append(b)})}
 el('name').addEventListener('focus',suggest);el('name').addEventListener('input',suggest);el('name').addEventListener('compositionend',suggest);function closeType(){el('typeMenu').hidden=true;el('typeButton').setAttribute('aria-expanded','false')}
 function setType(v){el('type').value=v;paintChips('');el('typeText').textContent=v==='in'?'입금':v==='fixed'?'고정지출':'변동지출';el('typeMenu').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.type===v)))}
-function syncViewport(){const v=window.visualViewport,h=v?.height||window.innerHeight,top=v?.offsetTop||0;el('editor').style.setProperty('--editor-height',h+'px');el('editor').style.setProperty('--editor-center',(top+h/2)+'px')}
+function syncViewport(){const v=window.visualViewport,h=v?.height||window.innerHeight,top=v?.offsetTop||0;el('editor').style.setProperty('--editor-height',h+'px');el('editor').style.setProperty('--editor-center',(top+h/2)+'px');repeatDialog.style.setProperty('--editor-height',h+'px')}
 window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);
 el('typeButton').onclick=()=>{const open=el('typeMenu').hidden;el('nameSuggestions').replaceChildren();el('typeMenu').hidden=!open;el('typeButton').setAttribute('aria-expanded',String(open))};
 el('typeMenu').onclick=e=>{const b=e.target.closest('[data-type]');if(!b)return;setType(b.dataset.type);closeType();el('name').value='';el('typeButton').focus({preventScroll:true})};
