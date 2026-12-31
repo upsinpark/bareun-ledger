@@ -219,11 +219,13 @@ for(const [get,root] of [[$,orig],[el,main]]){
  const quick=document.createElement('div');quick.className='quick';
  for(const [label,zeros] of [['천','000'],['만','0000'],['십만','00000']]){
    const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.addEventListener('pointerdown',e=>e.preventDefault());
    b.onclick=()=>{
      const a=get('amount'),digits=a.value.replace(/[^0-9]/g,'').replace(/^0+/,'');
      const next=Number((digits||'1')+zeros);
      if(Number.isSafeInteger(next)&&next<=999999999999)a.value=fmt(next);
      a.focus({preventScroll:true});
+     try{a.setSelectionRange(a.value.length,a.value.length)}catch{}
    };
    quick.append(b);
  }
